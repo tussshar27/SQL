@@ -1863,6 +1863,7 @@ rollback to A1;
 --in clustered index, data is sort by only one column and are unique.
 --in non clustered index, data is stored in a key-value pair and are non-unique. key is the column data and value is the address of that data
 --Clustered index is called "index organized table" (IOT) in Oracle - which in my opinion is the better name as it makes it absolutely clear that the index and the table are the same physical thing (which is the reason why we can have only one clustered index in SQL Server)
+-- if we apply function on top of index column then it will do full table scan instead of fast search so to avoid this use range by using between clause in where clause eg, selwct * from table where date between '2026-03-01' and '2026-09-30';
 drop table emp_index;
 
 --clustered index
