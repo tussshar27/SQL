@@ -75,9 +75,73 @@ from patients
 group by city
 order by count(patient_id) desc, city asc;
 
-10. 
+10. Show first name, last name and role of every person that is either patient or doctor. The roles are either "Patient" or "Doctor".
+select first_name, last_name, 'patient' as role from patients
+union all
+select first_name, last_name, 'doctor' as role from doctors;
 
+11. Show all allergies ordered by popularity. Remove NULL values from query.
+select allergies, count(allergies) as total_diagnosis
+from patients
+where allergies is not null
+group by allergies
+order by count(allergies) desc;
 
+12. Show all patients first_name, last_name, and birth_date who were born in the 1970s decade. Sort the list starting from the earliest birth_date.
+select first_name, last_name, birth_date
+from patients
+where year(birth_date) between 1970 and 1979
+order by birth_date;
+  
+13. We want to display each patients full name in a single column. Their last_name in all upper letters must appear first, then first_name in all lower case letters. Separate the last_name and first_name with a comma. Order the list by the first_name in decending order
+EX: SMITH,jane
+select concat(upper(last_name),',',lower(first_name)) as new_name_format
+from patients
+order by first_name desc;
+
+select upper(last_name) || ',' || lower(first_name) as new_name_format
+from patients
+order by first_name desc;
+
+14. Show the province_id(s), sum of height; where the total sum of its patients heights is greater than or equal to 7,000.
+select province_id, sum(height) as sum_height
+from patients
+group by province_id
+having sum(height) >= 7000;
+
+15. Show the difference between the largest weight and smallest weight for patients with the last name 'Maroni'
+select max(weight) - min(weight) as weight_delta
+from patients
+where last_name = 'Maroni';
+
+16. Show all of the days of the month (1-31) and how many admission_dates occurred on that day. Sort by the day with most admissions to least admissions.
+select day(admission_date) as day_number, count(1) as number_of_admissions
+from admissions
+group by day(admission_date)
+order by number_of_admissions desc;
+
+17. Show all columns for patient_id 542 most recent admission_date.
+select *
+from admissions
+where patient_id=542
+order by admission_date desc
+limit 1;
+  
+18. Show patient_id, attending_doctor_id, and diagnosis for admissions that match one of the two criteria:
+1. patient_id is an odd number and attending_doctor_id is either 1, 5, or 19.
+2. attending_doctor_id contains a 2 and the length of patient_id is 3 characters.
+select patient_id, attending_doctor_id, diagnosis
+from admissions
+where (patient_id % 2 <> 0 and attending_doctor_id in (1,5,19))
+or
+(cast(attending_doctor_id as varchar(20)) like '%2%' and len(patient_id)=3);
+
+19. Show first_name, last_name, and the total number of admissions attended for each doctor.
+Every admission has been attended by a doctor.
+select first_name, last_name, count(*) as admissions_total
+from doctors d
+inner join admissions a on d.doctor_id=a.attending_doctor_id
+group by attending_doctor_id;
 
 
 
