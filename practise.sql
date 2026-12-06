@@ -1,4 +1,4 @@
-`--NOTE: CASE statement is used to split the values into multiple columns
+--NOTE: CASE statement is used to split the values into multiple columns
 
 --video 1
 --Q. find win and loss teams
