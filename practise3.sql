@@ -151,7 +151,13 @@ inner join admissions a
 on d.doctor_id=a.attending_doctor_id
 group by d.doctor_id, d.first_name || d.last_name;
 
-
+21. Display the total amount of patients for each province. Order by descending.
+select province_name, count(*) as patient_count
+from province_names p1
+inner join patients p2
+on p1.province_id=p2.province_id
+group by province_name
+order by patient_count desc;
 
 
 
