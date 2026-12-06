@@ -143,6 +143,26 @@ from doctors d
 inner join admissions a on d.doctor_id=a.attending_doctor_id
 group by attending_doctor_id;
 
+20. For each doctor, display their id, full name, and the first and last admission date they attended.
+select d.doctor_id, d.first_name || ' ' || d.last_name as full_name,
+min(admission_date) as first_admission_date, max(admission_date) as last_admission_date
+from doctors d
+inner join admissions a
+on d.doctor_id=a.attending_doctor_id
+group by d.doctor_id, d.first_name || d.last_name;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
