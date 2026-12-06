@@ -136,7 +136,7 @@ select customer_id from orders where product_id = "P123"
 );
 
 13. Calculate Each Employee’s Percentage of Departmental Sales
-Q: Write a query to calculate each employee's sales as a percentage of total departmental sales.
+Q: Write a query to calculate each employee-s sales as a percentage of total departmental sales.
 A:
 with A1 as (
 select dept_id, emp_id, sum(sales_amount) as sum_of_emp_sales, sum(sum(sales_amount)) over(partition by dept_id) as total_dept_sales
