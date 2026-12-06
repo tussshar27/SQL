@@ -1,2 +1,87 @@
 https://www.sql-practice.com/
 
+1. Show unique birth years from patients and order them by ascending.
+select distinct year(birth_date) 
+from patients 
+order by birth_date;
+
+2. Show unique first names from the patients table which only occurs once in the list.
+For example, if two or more people are named 'John' in the first_name column then dont include their name in the output list. If only 1 person is named 'Leo' then include them in the output.
+select first_name
+from patients
+group by first_name
+having count(first_name) = 1;
+
+3. Show patient_id and first_name from patients where their first_name start and ends with 's' and is at least 6 characters long.
+select patient_id, first_name
+from patients
+where first_name like 's_ _ _ _%s';  -- ' ' is given for readability, while running remove it.
+
+select patient_id, first_name
+from patients
+where first_name like 's%s'
+and len(first_name) >= 6;
+
+4. Show patient_id, first_name, last_name from patients whos diagnosis is 'Dementia'.
+Primary diagnosis is stored in the admissions table.
+select p.patient_id, p.first_name, p.last_name
+from patients p
+inner join admissions a
+on p.patient_id = a.patient_id
+where diagnosis = 'Dementia';
+
+SELECT
+  patient_id,
+  first_name,
+  last_name
+FROM patients
+WHERE patient_id IN (
+    SELECT patient_id
+    FROM admissions
+    WHERE diagnosis = 'Dementia'
+  );
+
+5. Display every patients first_name. Order the list by the length of each name and then by alphabetically. 
+select first_name
+from patients
+order by len(first_name), first_name;
+
+6. Show the total amount of male patients and the total amount of female patients in the patients table. Display the two results in the same row.
+select count(case when gender='M' then 1 end) as m_count
+, count(case when gender='F' then 1 end) as f_count
+from patients;
+
+SELECT 
+  (SELECT count(*) FROM patients WHERE gender='M') AS male_count, 
+  (SELECT count(*) FROM patients WHERE gender='F') AS female_count;
+
+7. Show first and last name, allergies from patients which have allergies to either 'Penicillin' or 'Morphine'. Show results ordered ascending by allergies then by first_name then by last_name.
+select first_name, last_name, allergies 
+from patients
+where allergies in ('Penicillin', 'Morphine')
+order by allergies, first_name, last_name;
+
+8. Show patient_id, diagnosis from admissions. Find patients admitted multiple times for the same diagnosis.
+select a.patient_id, a.diagnosis
+from admissions a
+inner join patients p
+on a.patient_id=p.patient_id
+group by a.patient_id, a.diagnosis
+having count(*) > 1;
+
+9. Show the city and the total number of patients in the city. Order from most to least patients and then by city name ascending.
+select city, count(patient_id) as total_patients
+from patients
+group by city
+order by count(patient_id) desc, city asc;
+
+10. 
+
+
+
+
+
+
+
+
+
