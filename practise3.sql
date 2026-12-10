@@ -159,6 +159,19 @@ on p1.province_id=p2.province_id
 group by province_name
 order by patient_count desc;
 
+22. For every admission, display the patient's full name, their admission diagnosis, and their doctor's full name who diagnosed their problem.
+SELECT p.first_name || ' ' || p.last_name as patient_name, a.diagnosis, d.first_name || ' ' || d.last_name as doctor_name
+FROM patients p
+inner join admissions a on p.patient_id = a.patient_id
+inner join doctors d on a.attending_doctor_id = d.doctor_id;
+
+23. display the first name, last name and number of duplicate patients based on their first name and last name.
+Ex: A patient with an identical name can be considered a duplicate.
+SELECT p.first_name , p.last_name, count(*) as num_of_duplicates
+FROM patients p
+group by p.first_name, p.last_name
+having count(*) > 1;
+
 
 
 
