@@ -172,7 +172,64 @@ FROM patients p
 group by p.first_name, p.last_name
 having count(*) > 1;
 
+24. Display patient full name,
+height in the units feet rounded to 1 decimal,
+weight in the unit pounds rounded to 0 decimals,
+birth_date,
+gender non abbreviated.
+Convert CM to feet by dividing by 30.48.
+Convert KG to pounds by multiplying by 2.205.
+SELECT p.first_name || ' ' || p.last_name as patient_name,
+round(p.height/30.48,1) as 'height "Feet"',
+round(p.weight*2.205,0) as 'weight "Pound"',
+p.birth_date,
+case 
+when p.gender = 'M' 
+then 'MALE' 
+ELSE 'FEMALE' END as gender_type
+FROM patients p;
 
+25. Show patient_id, first_name, last_name from patients whose does not have any records in the admissions table. (Their patient_id does not exist in any admissions.patient_id rows.)
+SELECT p.patient_id, p.first_name , p.last_name 
+FROM patients p
+left join admissions a on p.patient_id = a.patient_id
+where a.patient_id is null;
+
+26. Display a single row with max_visits, min_visits, average_visits where the maximum, minimum and average number of admissions per day is calculated. Average is rounded to 2 decimal places.
+with A1 as (
+select admission_date, count(*) as number_of_visits
+from admissions 
+group by admission_date
+)
+select max(number_of_visits) as max_visits,
+min(number_of_visits) as min_visits,
+round(avg(number_of_visits),2) as average_visits
+from A1;
+
+IMPORTANT: CORRELATED SUBQUERY CONCEPT
+27. Display every patient that has at least one admission and show their most recent admission along with the patient and doctor full name.
+SELECT 
+    p.first_name || ' ' || p.last_name AS patient_name,
+    a.admission_date,
+    d.first_name || ' ' || d.last_name AS doctor_name
+FROM patients p
+JOIN admissions a ON p.patient_id = a.patient_id
+JOIN doctors d ON a.attending_doctor_id = d.doctor_id
+WHERE a.admission_date = (
+    SELECT MAX(a2.admission_date)
+    FROM admissions a2
+    WHERE a2.patient_id = p.patient_id
+);
+
+EXTRA:
+Find departments having more than 1 employee.
+SELECT *
+FROM Department d
+WHERE (
+    SELECT COUNT(*)
+    FROM Employee e
+    WHERE e.department = d.department
+) > 1;
 
 
 
