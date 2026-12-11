@@ -221,6 +221,34 @@ WHERE a.admission_date = (
     WHERE a2.patient_id = p.patient_id
 );
 
+ALTERNATIVE:
+WITH latest_admissions AS (
+    SELECT
+        p.patient_id,
+        p.first_name || ' ' || p.last_name AS patient_name,
+        a.admission_date,
+        d.first_name || ' ' || d.last_name AS doctor_name,
+
+        ROW_NUMBER() OVER (
+            PARTITION BY p.patient_id
+            ORDER BY a.admission_date DESC
+        ) AS rn
+
+    FROM patients p
+    JOIN admissions a
+        ON p.patient_id = a.patient_id
+    JOIN doctors d
+        ON a.attending_doctor_id = d.doctor_id
+)
+
+SELECT
+    patient_id,
+    patient_name,
+    admission_date,
+    doctor_name
+FROM latest_admissions
+WHERE rn = 1;
+
 EXTRA:
 Find departments having more than 1 employee.
 SELECT *
