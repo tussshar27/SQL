@@ -259,7 +259,14 @@ WHERE (
     WHERE e.department = d.department
 ) > 1;
 
-
+ALTERNATIVE:
+SELECT * 
+FROM department 
+where dept_id in (
+select dept_id
+from department 
+group by dept_id
+having count(*) > 1);
 
 
 
