@@ -264,9 +264,10 @@ SELECT *
 FROM department 
 where dept_id in (
 select dept_id
-from department 
+from employee 
 group by dept_id
-having count(*) > 1);
+having count(*) > 1
+);
 
 
 
