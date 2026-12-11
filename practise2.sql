@@ -29,6 +29,18 @@ from employees
 where salary not in / < (select max(salary) from employees group by dept_id) 
 group by dept_id;
 
+-- using correlated subquery 
+SELECT
+    e1.department,
+    MAX(e1.salary) AS second_highest_salary
+FROM Employee e1
+WHERE e1.salary < (
+    SELECT MAX(e2.salary)
+    FROM Employee e2
+    WHERE e2.department = e1.department
+)
+GROUP BY e1.department;
+
 3. Find Orders Placed Within a Specific Timeframe
 Q: Retrieve all orders placed between 9:00 AM and 5:00 PM.
 A:
