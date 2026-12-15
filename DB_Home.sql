@@ -1,3 +1,19 @@
+-- HOW TO OPTIMIZE SLOW RUNNING SQL QUERY?
+how to optimize slow running query?
+1. get the explain plan using EXPLAIN command. it gets if there is any index, join method, rows , etc.
+2. give proper indexing to column so that it can be used in where, join, group by, order by clauses.
+3. avoid using 'select *' instead mention the column names.
+4. avoid functions on where clause cloumn. eg where year(date) = 2025;
+5. use inner join instead of sub-queries.
+6. ensure join columns are indexed.
+7. apply early filter on data, at the source.
+8. limit results when possible.
+9. use partitions for large tables.
+10. summary: First, I analyze the execution plan to identify bottlenecks like full table scans or expensive joins. 
+Then I ensure proper indexing on filter and join columns, avoid SELECT *, rewrite subqueries as joins, optimize WHERE conditions, and reduce data early. 
+For large tables, I consider partitioning and database-specific tuning.
+
+
 -- to change password of database
 --// For seeing full user details
 SELECT * FROM dba_users WHERE username = 'SYSTEM';
