@@ -53,7 +53,7 @@ with A1 as (
 
 --in Oracle:
 --using above row_number() method or by rowid (available in oracle, MySQL)
--- COORELATED SUBQUERY
+-- CORRELATED SUBQUERY
 delete from table1 t1 where rowid > (select min(rowid) from table1 t2 where t1.column1=t2.column1 and t1.column2=t2.column2); 
 
 
@@ -81,10 +81,6 @@ SELECT * FROM EMPLOYEE E LEFT JOIN DEPARTMENT D ON E.DEPTID = D.DEPTID WHERE D.D
 
 
 
-
-
-
-
 -- regexp in oracle:
 -- Write a solution to find the users who have valid emails.
 -- A valid e-mail has a prefix name and a domain where:
@@ -106,37 +102,13 @@ where regexp_like(mail,'^[a-zA-Z][a-zA-Z0-9._-]*@leetcode[.]com$');
 -- o/p: sally.come@leetcode.com
 
 -- TRY_CAST()
-When we have numbers and alphabets in a common column and we are performing join in it then internally spark will try to convert values in integer so to consider even alphabets then we will use try_cast(col) but there is a catch, try_cast() will convert string values to Null so to even join respective string values use below code:
-
-code:
-WITH t1 AS (
-    SELECT *,
-           TRY_CAST(segment_code AS INT) AS segment_code_int
-    FROM table1
-),
-t2 AS (
-    SELECT *,
-           TRY_CAST(segment_code AS INT) AS segment_code_int
-    FROM table2
-)
-
-SELECT *
-FROM t1
-JOIN t2
-ON
-(
-    -- Numeric match
-    t1.segment_code_int IS NOT NULL
-    AND t2.segment_code_int IS NOT NULL
-    AND t1.segment_code_int = t2.segment_code_int
-)
-OR
-(
-    -- Alphabetic match
-    t1.segment_code_int IS NULL
-    AND t2.segment_code_int IS NULL
-    AND t1.segment_code = t2.segment_code #NOTE: these columns are different than the above mentioned columns
-);
+Unlike normal CAST(), TRY_CAST() does not throw a conversion error when the value cannot be converted. It returns NULL.
+SELECT
+    TRY_CAST('123' AS INT) AS valid_value,
+    TRY_CAST('ABC' AS INT) AS invalid_value;
+Output:
+valid_value	invalid_value
+123			NULL
 
 
 --DDL > Data Defnition Language
@@ -198,14 +170,13 @@ insert into employees values (5,'Jane',7598632545,'26-04-2023 06:07:26 AM');
 SELECT * FROM orders;
 
 --Recursive cte
-recursive cte
 --cte call itself and it will run till the breakpoint
 with A1 as (
-select 1 as num	--anchor query (run at first and only for one time)
+select 1 as num	--anchor query (Executes first and generates the initial result)
 
 union all
 
-select num+1	--recursive query
+select num+1	--recursive query (Uses the previous iteration's result to generate the next result)
 from A1 
 where num < 6	--filter to stop the recursion
 )
@@ -337,7 +308,7 @@ having sum(sales) > 10000
 order by total_sales desc
 fetch first 10 rows only;
 
---order of execution-> from, where, group by, having, select, order by
+--order of execution-> from, where, group by, having, select, order by, limit/fetch/top
 --WHERE condition is used with nonaggregated column only
 --HAVING can be used with aggregated or non aggregated columns
 --if there is a need of using aggregated column then we use HAVING clause.
@@ -362,11 +333,11 @@ having sum(sales) > 10000
 order by total_sales desc
 fetch first 10 rows only;
 
---all aggregate functions won't cont null values.
+--all aggregate functions won't count null values.
 --only count(*) will take all values including null.
 SELECT * FROM orders;
 SELECT count(city) FROM orders;--9991
-SELECT count(*) FROM orders;-9994
+SELECT count(*) FROM orders;--9994
 SELECT count(*) FROM orders where city is not null;--9991
 
 select * from orders;
@@ -472,7 +443,7 @@ left join dept d on e.dept_id = d.dep_id;
 --right join
 select * 
 from dept d
-right outer join employee e on e.dept_id = d.dep_id;
+right join employee e on e.dept_id = d.dep_id;
 
 --both the above joins will give same output.
 --on condition order does not matter
@@ -750,7 +721,9 @@ add dob date;
 select * from orders;
 
 SELECT SUBSTR('Oracle Substring', -16, 6) AS Substring FROM dual;
+-- indexing starts from 1 from left and -1 from right
 -- Result: "Oracle"
+
 
 select order_id, 
 customer_name,
@@ -939,7 +912,23 @@ alter table dept
 add constraint primary_key primary key (dep_id);
 
 --Foreign Key
---NOTE: to apply foreign key constraint, the column of other table must be primary key first.
+--NOTE: 
+-- 1. to apply foreign key constraint, the column of other table must be primary key first.
+-- 2. first we have to insert record in parent primnary key table then we can insert in child foreign key table.
+-- 3. if we want to delete the record then first we have the delete it from child foreign key table then only we can delee it from parent primary key table. 
+-- And if we want to avoid this error then while creating child foreign table, we have to mention CASCADE or AS NULL so that the child table records will automatically gets deleted(using cascade) or the child table values will become null (using null).
+-- Eg,
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    amount DECIMAL(10,2),
+
+    FOREIGN KEY (customer_id)
+    REFERENCES customers(customer_id)
+    ON DELETE CASCADE
+	-- ON DELETE SET NULL
+);
+
 create table emp
 (
 emp_id int,
@@ -972,7 +961,7 @@ select * from dept1;
 --WITH clause, SUBQUERY
 select * from orders;
 
---find order_id who has sales more than average sales
+--find order_id that has sales more than average sales
 select order_id, sum(sales) 
 from orders
 group by order_id
@@ -1879,12 +1868,12 @@ rollback to A1;
 
 
 --INDEXES
--- always run EXPLAIN ALL <query>; to check the executionn plan of a query.
+-- always run EXPLAIN ALL <query>; to check the execution plan of a query.
 --Data is searched in a Binary tree structure
 --when we give primary key, clustered index is automatically created.
 --in clustered index, data is sort by only one column and are unique.
 --in non clustered index, data is stored in a key-value pair and are non-unique. key is the column data and value is the address of that data
---Clustered index is called "index organized table" (IOT) in Oracle - which in my opinion is the better name as it makes it absolutely clear that the index and the table are the same physical thing (which is the reason why we can have only one clustered index in SQL Server)
+--Clustered index is called "index organized table" (IOT) in Oracle 
 -- if we apply function on top of index column then it will do full table scan instead of fast search so to avoid this use range by using between clause in where clause eg, selwct * from table where date between '2026-03-01' and '2026-09-30';
 -- if we want to use function no matter what eg, year() then you can create index on required column with function and then run your query 
 -- eg, 
