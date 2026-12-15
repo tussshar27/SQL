@@ -53,6 +53,7 @@ with A1 as (
 
 --in Oracle:
 --using above row_number() method or by rowid (available in oracle, MySQL)
+-- COORELATED SUBQUERY
 delete from table1 t1 where rowid > (select min(rowid) from table1 t2 where t1.column1=t2.column1 and t1.column2=t2.column2); 
 
 
