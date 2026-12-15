@@ -38,7 +38,7 @@ alter user your_username identified by your_password;
 
 -- delete duplicates from table
 --in MSSQL:
---CTEs are read only operation so we cant perform direct delete on it
+--CTEs ARE READ ONLY OPERATIONS SO WE CAN'T PERFORM DIRECT DELETE ON IT.
 --error below:
 with A1 as (
 select *, row_number() over(partition by column1, column2,column3 order by id) as rn from table1
