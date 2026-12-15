@@ -89,12 +89,16 @@ SELECT * FROM EMPLOYEE E LEFT JOIN DEPARTMENT D ON E.DEPTID = D.DEPTID WHERE D.D
 -- Write a solution to find the users who have valid emails.
 -- A valid e-mail has a prefix name and a domain where:
 -- The prefix name is a string that may contain letters (upper or lower case), digits, underscore '_', period '.', and/or dash '-'. The prefix name must start with a letter.
+-- Pattern	Meaning
 -- The domain is '@leetcode.com'.
--- ^ -> start of string
--- [a-zA-Z] -> upper or lower case letter
--- [a-zA-Z0-9_.-] -> includes upper or lower case letter, numbers or _ or - or .
--- '*' -> can be any number of occurances
--- $ -> end of string
+-- ^	Start of the string
+-- [a-zA-Z]	First character must be an alphabet
+-- [a-zA-Z0-9._-]*	Following characters can be letters, digits, ., _, - (zero or more)
+-- @	Must contain @
+-- leetcode	Must contain leetcode
+-- [.]	Literal dot (.)
+-- com	Must end with com
+-- $	End of the string
 	
 select *
 from users
