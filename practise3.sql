@@ -197,17 +197,30 @@ where a.patient_id is null;
 
 26. Display a single row with max_visits, min_visits, average_visits where the maximum, minimum and average number of admissions per day is calculated. Average is rounded to 2 decimal places.
 with A1 as (
-select admission_date, count(*) as number_of_visits
-from admissions 
+select admission_date, count(*) as admission_count
+from admissions
 group by admission_date
 )
-select max(number_of_visits) as max_visits,
-min(number_of_visits) as min_visits,
-round(avg(number_of_visits),2) as average_visits
+select max(admission_count) as max_visits,
+min(admission_count) as min_visits,
+round(avg(admission_count),2) as average_visits
 from A1;
 
-IMPORTANT: CORRELATED SUBQUERY CONCEPT
 27. Display every patient that has at least one admission and show their most recent admission along with the patient and doctor full name.
+with a1 as (
+select p.first_name || ' ' || p.last_name as patient_name,
+a.admission_date, d.first_name || ' ' || d.last_name as doctor_name,
+row_number() over(partition by p.patient_id order by a.admission_date desc) as rn
+from patients p
+inner join admissions a on p.patient_id = a.patient_id
+inner join doctors d on a.attending_doctor_id = d.doctor_id
+)
+select patient_name, admission_date, doctor_name
+from a1 
+where rn = 1;
+
+ALTERNATIVE:
+IMPORTANT: CORRELATED SUBQUERY CONCEPT
 SELECT 
     p.first_name || ' ' || p.last_name AS patient_name,
     a.admission_date,
