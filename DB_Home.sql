@@ -10,7 +10,7 @@ how to optimize slow running query?
 8. limit results when possible.
 9. use partitions for large tables.
 10. summary: First, I analyze the execution plan to identify bottlenecks like full table scans or expensive joins. 
-Then I ensure proper indexing on filter and join columns, avoid SELECT *, rewrite subqueries as joins, optimize WHERE conditions, and reduce data early. 
+Then I ensure proper indexing on filter and join columns, avoid SELECT *, rewrite subqueries as joins, apply early filter on data, at the source. 
 For large tables, I consider partitioning and database-specific tuning.
 
 
