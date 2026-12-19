@@ -48,5 +48,5 @@ WHERE d.dept_name = 'IT';
 
 it will work same as inner join, it will consider all the rows from left table but later it will apply filter on top of it which eventually show only IT records.
 
-My interview tip: Whenever you see a LEFT JOIN or RIGHT JOIN with a filter condition, always check whether that condition is in ON or WHERE. It can completely change your output
+I want you to understand one simple concept: ON decides what to match. WHERE decides what to keep in the final result.
 
