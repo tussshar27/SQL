@@ -263,16 +263,14 @@ A:
 --so first we need to find time difference of two orders of each customer then we do average on that number.
 
 with A1 as (
-select customer_id, order_date, lag(order_date,1) over(partition by customer_id order by order_date) as previous_order_date
-from orders
-group by customer_id
+select custid, order_Date, lag(order_Date, 1) over(partition by custid order by order_date) as prev_order_date 
+from customers
 )
 , B1 as (
-select *, datediff(day,order_date,previous_order_date) as interval_days
+select custid, order_date, prev_order_Date, datediff(order_date, prev_order_Date) as diff_date
 from A1
 )
-select customer_id, avg(interval_days) avg_time_diff_of_each_cust
+select custid, avg(diff_date) avg_time
 from B1
-group by customer_id;
-
-21. 
+group by custid
+;
