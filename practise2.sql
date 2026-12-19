@@ -134,6 +134,26 @@ from A1
 )
 select * from B1 where rnk_sales = 1;
 
+-- WITHOUT USING WINDOWS FUNCTION
+with A1 as (
+select p.prodid, p.categoryid, sum(p.sales_amount) as sum_sales
+from products p
+inner join sales s
+on p.prodid = s.prodid
+group by p.prodid, p.cateogoryid
+)
+, B1 as (
+select categoryid, max(sum_sales) as max_sales
+from A1
+group by categoryid
+)
+select a.*
+from A1 a
+inner join B1 b
+on a.categoryid = b.categoryid and a.sum_sales = b.max_sales;
+
+
+
 11. Detect Orders that Exceed a Monthly Threshold
 Q: Identify customers that had made orders that exceeded a $10,000 monthly threshold.
 A:
