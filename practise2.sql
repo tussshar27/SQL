@@ -247,3 +247,5 @@ from A1
 select customer_id, avg(interval_days) avg_time_diff_of_each_cust
 from B1
 group by customer_id;
+
+21. 
