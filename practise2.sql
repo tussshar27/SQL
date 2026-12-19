@@ -57,15 +57,22 @@ where cast(order_date as time) between '09:00:00' and '17:00:00';
 Q: Identify dates where no sales were recorded for each product in the sales
 table.
 A:
-select *
-from products p
-cross join sales s
-on p.product_id = s.product_id
-where s.sale_date is null;
+
+
+
+    
 
 5. Calculate Cumulative Sum/running sum of Sales by Month
 Q: Calculate the cumulative sales by month.
 A:
+with A1 as (
+select month(sales_date) as sales_month, sum(amount) as sales_amount
+from sales
+group by month(sales_date)
+)
+select sales_month, sum(sales_amount) over(order by sales_month) as running_sum
+from A1;
+
 select month, sales_amount, sum(sales_amount) over(order by month) as cumulative_sales
 from orders
 ;
